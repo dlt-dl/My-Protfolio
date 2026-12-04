@@ -2,6 +2,7 @@ import http.server
 import socketserver
 import os
 import re
+from typing import Any
 
 class RangeHandler(http.server.SimpleHTTPRequestHandler):
     def send_head(self):
@@ -48,8 +49,8 @@ class RangeHandler(http.server.SimpleHTTPRequestHandler):
         f.seek(start)
         return f
 
-    def log_message(self, fmt, *args):
-        pass
+    def log_message(self, format: str, *args: Any) -> None:
+        super().log_message(format, *args)
 
 os.chdir(r'C:\Users\loges\OneDrive\Documents\Default Project')
 
