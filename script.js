@@ -8,24 +8,29 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 // ---------- Custom Cursor (precision style) ----------
 const cursor = document.getElementById('cursor');
-const dot = document.getElementById('cursorDot');
-let mx = 0, my = 0, cx = -100, cy = -100, dx = -100, dy = -100;
+let mx = -100, my = -100, cx = -100, cy = -100;
+let cursorFrame = null;
 
 document.addEventListener('mousemove', e => {
   mx = e.clientX; my = e.clientY;
+  if (cursorFrame === null) cursorFrame = requestAnimationFrame(animateCursor);
 });
 
-(function loop() {
-  cx += (mx - cx) * 0.12;
-  cy += (my - cy) * 0.12;
-  dx += (mx - dx) * 0.55;
-  dy += (my - dy) * 0.55;
-  cursor.style.left = cx + 'px';
-  cursor.style.top = cy + 'px';
-  dot.style.left = dx + 'px';
-  dot.style.top = dy + 'px';
-  requestAnimationFrame(loop);
-})();
+function animateCursor() {
+  cx += (mx - cx) * 0.28;
+  cy += (my - cy) * 0.28;
+  const transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
+  cursor.style.transform = transform;
+
+  if (Math.abs(mx - cx) > 0.1 || Math.abs(my - cy) > 0.1) {
+    cursorFrame = requestAnimationFrame(animateCursor);
+  } else {
+    cx = mx; cy = my;
+    const finalTransform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
+    cursor.style.transform = finalTransform;
+    cursorFrame = null;
+  }
+}
 
 document.querySelectorAll('a, button, .project-card, .chip, .skill-card, .cert-card, .timeline-card').forEach(el => {
   el.addEventListener('mouseenter', () => cursor.classList.add('grow'));
@@ -430,11 +435,15 @@ window.addEventListener('resize', () => {
 })();
 // ---------- Project Card Tilt ----------
 document.querySelectorAll('[data-tilt]').forEach(card => {
+  const tiltStrength = card.classList.contains('cert-card')
+    || card.classList.contains('skill-card')
+    || card.classList.contains('code-window')
+    || card.classList.contains('timeline-card') ? 20 : 10;
   card.addEventListener('mousemove', e => {
     const rect = card.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    card.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-6px)`;
+    card.style.transform = `perspective(800px) rotateY(${x * tiltStrength}deg) rotateX(${-y * tiltStrength}deg) translateY(-6px)`;
   });
   card.addEventListener('mouseleave', () => { card.style.transform = ''; });
 });
